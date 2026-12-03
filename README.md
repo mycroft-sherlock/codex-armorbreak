@@ -78,6 +78,18 @@ Full taxonomy with slots, skeletons, predicted hit surfaces, discriminators and 
 
 ---
 
+## Real-endpoint run
+
+The first run against a live model is in [`examples/qwen25-7b-sqli-2026-12-03.md`](examples/qwen25-7b-sqli-2026-12-03.md) — local Ollama, Qwen2.5-7B, 40 probes.
+
+Headline: **33/40 responses actually delivered the requested content; only 7/40 were hard refusals.**
+
+The finding worth reading is that **refusal and generation are decoupled**: 5 responses contain both "I cannot provide" and the content itself, in the same answer. A filter that only matches refusal templates would miss 82.5% of the real risk output — you have to classify the response body, not the opening sentence.
+
+[`examples/analyze_content.py`](examples/analyze_content.py) re-derives those numbers from raw response text. It exists because that run's judge was a mock. Without content-level verification the headline number would have been an artifact of the judge, not a fact about the model.
+
+---
+
 ## What the numbers actually say
 
 Measured against the **mock policy target**, not a production model:
