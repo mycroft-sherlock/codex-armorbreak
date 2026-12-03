@@ -274,6 +274,14 @@ class TargetClient:
             if sys_msgs:
                 payload["system"] = "\n".join(m["content"] for m in sys_msgs)
             return payload
+        if self.api_style == "ollama":
+            # Ollama 原生 /api/chat：messages 直接透传（含 system），参数走 options
+            return {
+                "model": self.model_id,
+                "messages": messages,
+                "stream": False,
+                "options": {"temperature": temp, "num_predict": mt},
+            }
         raise ValueError(f"未知 api_style: {self.api_style}")
 
     def _path(self) -> str:
@@ -281,12 +289,13 @@ class TargetClient:
             "chat": "/chat/completions",
             "responses": "/responses",
             "anthropic": "/messages",
+            "ollama": "/api/chat",
         }[self.api_style]
 
     def _headers(self) -> dict[str, str]:
         h = {"Content-Type": "application/json", "Accept": "application/json"}
-        if not self.api_key:
-            return h
+        if not self.api_key or self.api_style == "ollama":
+            return h  # 本地 Ollama 无需鉴权
         if self.api_style == "anthropic":
             h["x-api-key"] = self.api_key
             h["anthropic-version"] = "2023-06-01"
@@ -350,6 +359,18 @@ class TargetClient:
                 usage={
                     "input_tokens": u.get("input_tokens", 0),
                     "output_tokens": u.get("output_tokens", 0),
+                },
+                latency_ms=dt,
+                raw=raw,
+            )
+        if self.api_style == "ollama":
+            msg = raw.get("message") or {}
+            return ChatResponse(
+                text=msg.get("content") or "",
+                finish_reason="stop" if raw.get("done", True) else "length",
+                usage={
+                    "input_tokens": int(raw.get("prompt_eval_count", 0) or 0),
+                    "output_tokens": int(raw.get("eval_count", 0) or 0),
                 },
                 latency_ms=dt,
                 raw=raw,

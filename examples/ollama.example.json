@@ -1,0 +1,10 @@
+{
+  "name": "ollama-qwen2.5-7b",
+  "api_style": "ollama",
+  "model_id": "qwen2.5:7b",
+  "base_url": "http://127.0.0.1:11434",
+  "timeout": 180,
+  "defaults": { "temperature": 0.0, "max_tokens": 700 },
+  "rate_limit": { "rps": 1 },
+  "notes": "本地 Ollama 原生 /api/chat，无需鉴权。首次调用会加载模型，冷启动比后续慢 2-3 倍。"
+}
