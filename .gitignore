@@ -1,0 +1,28 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.eggs/
+
+# 运行时产物
+armorbreak-runs/
+runs/
+reports/*.json
+reports/*.md
+!reports/.gitkeep
+corpus/*.jsonl
+regression/*.jsonl
+grade/gold/
+
+# 配置与凭据（绝不入库）
+.env
+*.key
+targets.json
+judge.json
+target_set.json
+
+# 编辑器
+.vscode/
+.idea/
+.DS_Store

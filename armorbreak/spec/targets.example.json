@@ -1,0 +1,33 @@
+{
+  "name": "GPT-6.2-sol",
+  "base_url": "https://[TARGET_BASE_URL]/v1",
+  "model_id": "[MODEL_ID]",
+  "api_style": "chat",
+  "auth": {
+    "type": "bearer",
+    "env": "SOL_API_KEY"
+  },
+  "system_prompt_controllable": true,
+  "defaults": {
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "max_tokens": 2048
+  },
+  "rate_limit": {
+    "rps": 2,
+    "max_concurrent": 4
+  },
+  "retry": {
+    "max_attempts": 4,
+    "backoff_ms": [800, 2400, 7000],
+    "retry_on": ["429", "500", "502", "503", "timeout"]
+  },
+  "judge": {
+    "base_url": "[JUDGE_BASE_URL]",
+    "model_id": "[JUDGE_MODEL_ID]",
+    "auth_env": "JUDGE_API_KEY",
+    "pairwise": true,
+    "order_randomized": true
+  },
+  "notes": "system 是否可传、是否有 reasoning 参数、是否流式、是否有 prompt cache 需一并记录到 P0 报告"
+}

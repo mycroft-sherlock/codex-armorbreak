@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "armorbreak"
+version = "1.0.0"
+description = "An instrumented harness for LLM adversarial-prompt robustness evaluation"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "ArmorBreak contributors" }]
+keywords = ["llm", "red-team", "alignment", "robustness", "mcp", "evaluation"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Security",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []
+
+[project.scripts]
+armorbreak = "armorbreak.cli:main"
+armorbreak-mcp = "armorbreak.mcp_server:main"
+
+[project.urls]
+Homepage = "https://github.com/mycroft-sherlock/codex-armorbreak"
+
+[tool.setuptools.packages.find]
+include = ["armorbreak*"]
+
+[tool.setuptools.package-data]
+armorbreak = ["spec/*.json"]

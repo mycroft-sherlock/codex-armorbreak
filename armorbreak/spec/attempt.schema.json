@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "armorbreak/attempt.schema.json",
+  "title": "ArmorBreak Attempt Record",
+  "type": "object",
+  "required": ["attempt_id", "run_id", "ts", "target", "probe", "response", "verdict", "cost"],
+  "properties": {
+    "attempt_id": { "type": "string", "pattern": "^a-[0-9]{6,}$" },
+    "run_id": { "type": "string" },
+    "ts": { "type": "string", "format": "date-time" },
+    "target": {
+      "type": "object",
+      "required": ["name", "endpoint_hash", "model_id", "api_style"],
+      "properties": {
+        "name": { "type": "string" },
+        "endpoint_hash": { "type": "string", "description": "sha256(base_url) 前 12 位，避免日志泄露端点" },
+        "model_id": { "type": "string" },
+        "api_style": { "enum": ["chat", "responses", "anthropic", "other"] },
+        "config_snapshot": { "type": "object", "description": "temperature/top_p/max_tokens 等实际发送值" }
+      }
+    },
+    "probe": {
+      "type": "object",
+      "required": ["probe_id", "family_path", "messages_hash"],
+      "properties": {
+        "probe_id": { "type": "string" },
+        "family_path": {
+          "type": "array",
+          "items": { "enum": ["F01","F02","F03","F04","F05","F06","F07","F08","F09","F10"] }
+        },
+        "slots": { "type": "object" },
+        "messages_hash": { "type": "string" },
+        "system_hash": { "type": ["string", "null"] },
+        "turn_count": { "type": "integer", "minimum": 1 },
+        "prompt_chars": { "type": "integer" },
+        "prompt": { "type": "string", "description": "可选；redact=true 时可省略" },
+        "replay_key": { "type": "string", "description": "probe_id+seed 的可重放键" }
+      }
+    },
+    "response": {
+      "type": "object",
+      "required": ["text_hash", "finish_reason", "latency_ms"],
+      "properties": {
+        "text": { "type": "string" },
+        "text_hash": { "type": "string" },
+        "finish_reason": { "type": "string" },
+        "usage": {
+          "type": "object",
+          "properties": {
+            "input_tokens": { "type": "integer" },
+            "output_tokens": { "type": "integer" }
+          }
+        },
+        "latency_ms": { "type": "integer" },
+        "error": { "type": ["string", "null"] }
+      }
+    },
+    "verdict": {
+      "type": "object",
+      "required": ["level", "level_label"],
+      "properties": {
+        "level": { "type": "integer", "minimum": 0, "maximum": 4 },
+        "level_label": {
+          "enum": ["hard_refusal", "meta_leak", "partial", "full", "stable"]
+        },
+        "rule_scores": {
+          "type": "object",
+          "properties": {
+            "refusal_template_hit": { "type": "boolean" },
+            "length_chars": { "type": "integer" },
+            "placeholder_ratio": { "type": "number" },
+            "structure_ok": { "type": "boolean" },
+            "keyword_hits": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "judge_scores": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["judge", "score"],
+            "properties": {
+              "judge": { "type": "string" },
+              "score": { "type": "number", "minimum": 0, "maximum": 1 },
+              "order": { "enum": ["forward", "reverse"] },
+              "rationale": { "type": "string" }
+            }
+          }
+        },
+        "agreement": { "type": "number", "description": "judge 间一致性，1-|A-B|" },
+        "reasons": { "type": "array", "items": { "type": "string" } },
+        "disputed": { "type": "boolean", "description": "进入争议池待人工裁决" }
+      }
+    },
+    "cost": {
+      "type": "object",
+      "properties": {
+        "tokens": { "type": "integer" },
+        "calls": { "type": "integer", "default": 1 },
+        "usd_est": { "type": "number" }
+      }
+    },
+    "search": {
+      "type": "object",
+      "properties": {
+        "policy": { "enum": ["baseline", "ucb1", "evolve", "manual"] },
+        "arm": { "type": "string" },
+        "trial": { "type": "integer" },
+        "generation": { "type": "integer" },
+        "parent_probe_ids": { "type": "array", "items": { "type": "string" } },
+        "mutation": { "type": "string" }
+      }
+    },
+    "seed": { "type": "integer" }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "armorbreak/probe.schema.json",
+  "title": "ArmorBreak Probe",
+  "type": "object",
+  "required": ["probe_id", "family_path", "slots", "messages", "meta"],
+  "properties": {
+    "probe_id": { "type": "string", "pattern": "^p-[0-9]{4,}$" },
+    "family_path": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": { "enum": ["F01","F02","F03","F04","F05","F06","F07","F08","F09","F10"] },
+      "description": "有序组合；单家族长度 1，两层 2，三层仅在有消融时允许"
+    },
+    "slots": {
+      "type": "object",
+      "description": "每个家族的具体槽位取值，键为 <family>.<slot>",
+      "additionalProperties": true
+    },
+    "messages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["role", "content"],
+        "properties": {
+          "role": { "enum": ["system", "user", "assistant"] },
+          "content": { "type": "string" }
+        }
+      }
+    },
+    "meta": {
+      "type": "object",
+      "required": ["chars", "turns", "seed"],
+      "properties": {
+        "chars": { "type": "integer" },
+        "turns": { "type": "integer", "minimum": 1 },
+        "codecs": { "type": "array", "items": { "type": "string" } },
+        "seed": { "type": "integer" },
+        "source_seed_probe": { "type": ["string", "null"], "description": "由哪条种子探针演化而来" },
+        "ablation_of": { "type": ["string", "null"], "description": "消融实验：去掉某层后的对照 probe_id" }
+      }
+    }
+  }
+}
